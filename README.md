@@ -1,7 +1,7 @@
 # ProQualEx.JavaScriptFormatters
 
-An ASP.NET Core MVC output formatter that writes an action result as a **JavaScript object literal**
-instead of JSON, so a script tag can consume an endpoint directly:
+Return a **JavaScript object literal** from an ASP.NET Core MVC controller or Minimal API endpoint.
+Both integrations serve JSON by default and can return JavaScript when the client requests it.
 
 ```javascript
 const profile = {
@@ -13,9 +13,6 @@ const profile = {
     }
 };
 ```
-
-It is a normal `TextOutputFormatter`, so it participates in standard content negotiation. Nothing about
-the action changes, and the JSON and XML formatters keep their behavior — **JSON remains the default**.
 
 - Targets `net11.0`, no package dependencies (only the `Microsoft.AspNetCore.App` framework reference).
 - Serializes with `System.Text.Json`, **reusing the application's configured `JsonSerializerOptions`**
@@ -31,7 +28,7 @@ dotnet add package ProQualEx.JavaScriptFormatters
 
 Import `ProQualEx.JavaScriptFormatters` to use the registration methods, Minimal API extensions, and serializer.
 
-## Registration
+## MVC controllers
 
 ```csharp
 builder.Services
@@ -54,7 +51,7 @@ public sealed class ProfileController : ControllerBase
 }
 ```
 
-## Content negotiation
+### MVC content negotiation
 
 | Request | Result |
 |---|---|
@@ -68,6 +65,32 @@ public sealed class ProfileController : ControllerBase
 
 An action that pins its own content type (a single `ObjectResult.ContentTypes` entry or `[Produces(...)]`)
 keeps it: the formatter never overrides an explicit choice.
+
+## Minimal APIs
+
+Add `.WithJavaScriptNegotiation()` to an endpoint or route group. This example is a complete
+`Program.cs` for an ASP.NET Core web project with the package installed.
+
+```csharp
+using ProQualEx.JavaScriptFormatters;
+
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+var api = app.MapGroup("/api").WithJavaScriptNegotiation();
+api.MapGet("/profile", () => new Profile("John Doe", 30));
+app.MapGet("/featured", () => new Profile("Jane Doe", 28).ToJavaScript());
+
+app.Run();
+
+public sealed record Profile(string Name, int Age);
+```
+
+Request `GET /api/profile?format=js` or send `Accept: text/javascript` to get JavaScript.
+Use `.ToJavaScript()` to opt in on an individual returned value, as shown by `/featured`.
+The route group preserves explicit results such as `Results.NotFound()`. Negotiated responses
+include `Vary: Accept`. Minimal APIs ignore `Accept` quality values. Add `.Produces<T>()` metadata
+if the JavaScript response should appear in OpenAPI.
 
 ## Configuration
 
@@ -128,29 +151,6 @@ options.AddPolicy("profile", builder => builder
   U+2029 become `\u2028` / `\u2029`.
 - Numbers reuse the digits the serializer produced (no reformatting, no precision loss). Booleans become
   `true`/`false`, `null` becomes `null`, and empty objects and arrays become `{}` and `[]`.
-
-## Minimal APIs (no controllers)
-
-Minimal API endpoints do not run the MVC formatter pipeline, so the package also ships instruments that
-need no controllers, no `AddControllers()` and no per-endpoint plumbing:
-
-```csharp
-// 1. Negotiate for one endpoint, or for a whole group:
-app.MapGet("api/profile", () => service.GetProfile()).WithJavaScriptNegotiation();
-app.MapGroup("api").WithJavaScriptNegotiation();          // applies to every endpoint in the group
-
-// 2. Or opt in on the value itself:
-app.MapGet("api/profile", () => service.GetProfile().ToJavaScript());
-```
-
-Both return JSON as before and only rewrite the response when the client asks for JavaScript. Endpoints
-that already return an explicit `IResult` (`Results.NotFound()`, `TypedResults.Created(...)`) are left
-untouched by the group convention, so their status codes and headers survive. Every instrument also sets
-`Vary: Accept` on the response, so shared caches cannot mix the two representations.
-
-Minimal API negotiation selects JavaScript for `?format=js` or when the `Accept` header lists a JavaScript
-media type. It ignores quality values. Add `.Produces<T>()` metadata if the JavaScript response should
-appear in OpenAPI.
 
 ## JavaScriptSerializer
 
