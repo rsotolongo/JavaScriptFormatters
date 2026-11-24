@@ -2,10 +2,11 @@
 
   <PropertyGroup>
     <Description>ASP.NET Core MVC output formatter that writes action results as JavaScript object literals, negotiated through Accept: text/javascript or ?format=js.</Description>
+    <PackageIcon>icon.png</PackageIcon>
     <PackageId>ProQualEx.JavaScriptFormatters</PackageId>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>aspnetcore;mvc;output-formatter;javascript;content-negotiation</PackageTags>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,6 +20,7 @@
 
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Update="icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>
