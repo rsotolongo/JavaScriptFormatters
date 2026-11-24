@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>ASP.NET Core MVC output formatter that writes action results as JavaScript object literals, negotiated through Accept: text/javascript or ?format=js.</Description>
+    <PackageId>ProQualEx.JavaScriptFormatters</PackageId>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>aspnetcore;mvc;output-formatter;javascript;content-negotiation</PackageTags>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The unit tests assert the identifier policy, the variable naming and the literal writer directly. -->
+    <InternalsVisibleTo Include="ProQualEx.JavaScriptFormatters.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

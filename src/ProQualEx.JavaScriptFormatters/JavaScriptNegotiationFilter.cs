@@ -1,0 +1,37 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.Http;
+
+namespace ProQualEx.JavaScriptFormatters;
+
+internal sealed class JavaScriptNegotiationFilter(
+    JavaScriptOutputFormatterOptions? options,
+    JsonSerializerOptions? serializerOptions) : IEndpointFilter
+{
+    // Endpoints that already chose a result (Results.Problem, TypedResults.Created, ...) are left alone,
+    // because rewriting them would drop their status code and headers.
+    public ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(next);
+
+        return NegotiateAsync(context, next);
+    }
+
+    private async ValueTask<object?> NegotiateAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    {
+        object? payload = await next(context).ConfigureAwait(false);
+        JavaScriptMediaType.AdvertiseVary(context.HttpContext);
+
+        if (payload is null or IResult)
+        {
+            return payload;
+        }
+
+        if (!JavaScriptMediaType.IsRequested(context.HttpContext))
+        {
+            return payload;
+        }
+
+        return new JavaScriptHttpResult<object>(payload, options, serializerOptions, payload.GetType());
+    }
+}

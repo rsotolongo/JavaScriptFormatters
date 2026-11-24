@@ -1,0 +1,8 @@
+artifacts/
+bin/
+obj/
+*.user
+.claude/
+.remember/
+.vs/
+docs/superpowers/
