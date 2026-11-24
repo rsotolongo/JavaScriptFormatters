@@ -6,7 +6,7 @@ Finish the .NET 11 build, namespace and NuGet verification, release workflow, an
 
 ## Workspace
 
-`/home/rsotolongo/Projects/JavaScriptFormatters`. The session exposed an empty `.git` directory, so the branch could not be identified. No branch or commit was created.
+`/home/rsotolongo/Projects/JavaScriptFormatters`. The initial import was pushed to `main` in the private `rsotolongo/JavaScriptFormatters` repository. The local branch tracks `origin/main`.
 
 ## Changes and decisions
 
@@ -23,4 +23,4 @@ NuGet restore succeeded. The Release build reported zero warnings and errors. Th
 
 ## Remaining work
 
-The GitHub Actions publish job and NuGet Trusted Publishing exchange have not been exercised. Next, review the diff in a checkout with Git metadata before choosing a commit or release action. Publishing requires the repository's `NUGET_USER` secret and a matching NuGet Trusted Publishing policy.
+The GitHub Actions publish job and NuGet Trusted Publishing exchange have not been exercised. Before running a release, confirm the repository has the repository's `NUGET_USER` secret and a matching NuGet Trusted Publishing policy.
