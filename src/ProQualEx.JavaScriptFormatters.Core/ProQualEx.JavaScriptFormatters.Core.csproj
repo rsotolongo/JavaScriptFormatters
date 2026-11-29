@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Serializes any .NET value as a JavaScript object literal using System.Text.Json, with no ASP.NET Core dependency.</Description>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageId>ProQualEx.JavaScriptFormatters.Core</PackageId>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>javascript;serializer;object-literal;json</PackageTags>
+    <Version>0.3.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The unit tests assert the identifier policy, the variable naming and the literal writer directly. -->
+    <InternalsVisibleTo Include="ProQualEx.JavaScriptFormatters.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Update="icon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

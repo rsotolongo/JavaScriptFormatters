@@ -8,14 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\ProQualEx.JavaScriptFormatters\ProQualEx.JavaScriptFormatters.csproj" />
+    <ProjectReference Include="..\..\src\ProQualEx.JavaScriptFormatters.Core\ProQualEx.JavaScriptFormatters.Core.csproj" />
   </ItemGroup>
 
 </Project>

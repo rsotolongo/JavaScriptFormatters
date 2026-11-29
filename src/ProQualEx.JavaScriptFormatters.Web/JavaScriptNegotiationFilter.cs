@@ -1,7 +1,8 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
+using ProQualEx.JavaScriptFormatters.Core;
 
-namespace ProQualEx.JavaScriptFormatters;
+namespace ProQualEx.JavaScriptFormatters.Web;
 
 internal sealed class JavaScriptNegotiationFilter(
     JavaScriptOutputFormatterOptions? options,

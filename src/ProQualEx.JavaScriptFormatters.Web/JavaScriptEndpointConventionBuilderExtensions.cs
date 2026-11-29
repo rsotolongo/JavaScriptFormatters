@@ -2,8 +2,9 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using ProQualEx.JavaScriptFormatters.Core;
 
-namespace ProQualEx.JavaScriptFormatters;
+namespace ProQualEx.JavaScriptFormatters.Web;
 
 /// <summary>
 /// Enables JavaScript negotiation for minimal API endpoints and groups.

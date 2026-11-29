@@ -2,8 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using ProQualEx.JavaScriptFormatters.Core;
 
-namespace ProQualEx.JavaScriptFormatters;
+namespace ProQualEx.JavaScriptFormatters.Web;
 
 /// <summary>
 /// Registers the JavaScript output formatter with MVC.
@@ -32,6 +33,7 @@ public static class JavaScriptFormatterMvcBuilderExtensions
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(configureOptions);
 
+        builder.Services.AddJavaScriptSerializer();
         builder.Services.Configure(configureOptions);
         builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IConfigureOptions<MvcOptions>, JavaScriptFormatterConfigureOptions>());
 

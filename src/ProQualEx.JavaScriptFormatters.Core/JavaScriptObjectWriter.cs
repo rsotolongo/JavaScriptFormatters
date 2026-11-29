@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 
-namespace ProQualEx.JavaScriptFormatters;
+namespace ProQualEx.JavaScriptFormatters.Core;
 
 internal sealed class JavaScriptObjectWriter
 {

@@ -10822,7 +10822,10 @@ dotnet_diagnostic.CA1515.severity = none
 # yields here. Scoped to the files that carry the split; MA0214 stays an error
 # everywhere else.
 # ---------------------------------------------------------------------------
-[src/ProQualEx.JavaScriptFormatters/{JavaScriptSerializer,JavaScriptHttpResult,JavaScriptOutputFormatter,JavaScriptNegotiationFilter}.cs]
+[src/ProQualEx.JavaScriptFormatters.Core/{JavaScriptSerializer,JavaScriptSerializerService}.cs]
+dotnet_diagnostic.MA0214.severity = none
+
+[src/ProQualEx.JavaScriptFormatters.Web/{JavaScriptHttpResult,JavaScriptOutputFormatter,JavaScriptNegotiationFilter}.cs]
 dotnet_diagnostic.MA0214.severity = none
 
 [tests/ProQualEx.JavaScriptFormatters.Tests/JavaScriptSerializerTests.cs]

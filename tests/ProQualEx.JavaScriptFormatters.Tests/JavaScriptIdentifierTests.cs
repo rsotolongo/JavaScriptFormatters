@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ProQualEx.JavaScriptFormatters.Core;
 using Xunit;
 
 namespace ProQualEx.JavaScriptFormatters.Tests;

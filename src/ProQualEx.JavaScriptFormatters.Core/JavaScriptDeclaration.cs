@@ -1,4 +1,4 @@
-namespace ProQualEx.JavaScriptFormatters;
+namespace ProQualEx.JavaScriptFormatters.Core;
 
 internal static class JavaScriptDeclaration
 {

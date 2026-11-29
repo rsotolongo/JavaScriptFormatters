@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
+using Microsoft.Extensions.DependencyInjection;
+using ProQualEx.JavaScriptFormatters.Core;
 using Xunit;
 
 namespace ProQualEx.JavaScriptFormatters.IntegrationTests;
@@ -18,6 +20,18 @@ public class ContentNegotiationTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/javascript; charset=utf-8", response.Content.Headers.ContentType?.ToString());
         Assert.Equal(ProfileDocument(), await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task RegisteredSerializerWritesControllerResultsAsync()
+    {
+        await using JavaScriptApi api = await JavaScriptApi.CreateAsync(
+            configureServices: static services => services.AddSingleton<IJavaScriptSerializer, StubJavaScriptSerializer>());
+
+        string body = await api.Client.GetStringAsync(
+            new Uri("api/profile?format=js", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.Equal(StubJavaScriptSerializer.Output, body);
     }
 
     [Fact]

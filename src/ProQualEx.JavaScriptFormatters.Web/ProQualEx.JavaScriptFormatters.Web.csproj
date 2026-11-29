@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>ASP.NET Core MVC output formatter and Minimal API negotiation that write results as JavaScript object literals, selected through Accept: text/javascript or ?format=js.</Description>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageId>ProQualEx.JavaScriptFormatters.Web</PackageId>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>aspnetcore;mvc;minimal-api;output-formatter;javascript;content-negotiation</PackageTags>
+    <Version>0.3.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ProQualEx.JavaScriptFormatters.Core\ProQualEx.JavaScriptFormatters.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Update="icon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

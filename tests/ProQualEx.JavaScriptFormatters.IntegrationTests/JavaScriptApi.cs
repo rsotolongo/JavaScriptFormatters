@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using ProQualEx.JavaScriptFormatters.Core;
+using ProQualEx.JavaScriptFormatters.Web;
 using Xunit;
 
 namespace ProQualEx.JavaScriptFormatters.IntegrationTests;
@@ -30,10 +32,12 @@ internal sealed class JavaScriptApi : IAsyncDisposable
 
     internal static async Task<JavaScriptApi> CreateAsync(
         Action<JavaScriptOutputFormatterOptions>? configureOptions = null,
-        Action<JsonOptions>? configureJson = null)
+        Action<JsonOptions>? configureJson = null,
+        Action<IServiceCollection>? configureServices = null)
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         builder.Logging.ClearProviders();
+        configureServices?.Invoke(builder.Services);
 
         IMvcBuilder mvc = builder.Services
             .AddControllers()

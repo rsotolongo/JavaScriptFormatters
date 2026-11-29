@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using ProQualEx.JavaScriptFormatters.Core;
+using ProQualEx.JavaScriptFormatters.Web;
 using Xunit;
 
 namespace ProQualEx.JavaScriptFormatters.IntegrationTests;
@@ -33,10 +35,13 @@ internal sealed class MinimalJavaScriptApi : IAsyncDisposable
 
     internal static async Task<MinimalJavaScriptApi> CreateAsync(
         Action<Microsoft.AspNetCore.Http.Json.JsonOptions>? configureJson = null,
-        JavaScriptOutputFormatterOptions? literalOptions = null)
+        JavaScriptOutputFormatterOptions? literalOptions = null,
+        Action<IServiceCollection>? configureServices = null)
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         builder.Logging.ClearProviders();
+        configureServices?.Invoke(builder.Services);
+        builder.Services.AddJavaScriptSerializer();
 
         if (configureJson is not null)
         {

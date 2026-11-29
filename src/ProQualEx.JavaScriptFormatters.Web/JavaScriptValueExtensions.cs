@@ -1,6 +1,7 @@
 using System.Text.Json;
+using ProQualEx.JavaScriptFormatters.Core;
 
-namespace ProQualEx.JavaScriptFormatters;
+namespace ProQualEx.JavaScriptFormatters.Web;
 
 /// <summary>
 /// Turns any payload into a result that serves JSON by default and a JavaScript literal on request.

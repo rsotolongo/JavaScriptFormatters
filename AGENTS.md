@@ -8,7 +8,6 @@ The solution targets .NET 11. Use the .NET 11 SDK and run commands from the repo
 - Match existing style and keep changes focused. Use a single return per method and reserve comments for constraints that code alone cannot explain.
 - Keep warnings as errors. Resolve analyzer diagnostics in code and preserve `.editorconfig` unless a narrowly scoped exception is unavoidable.
 - Keep the current branch. Create branches or commits only when requested, and use the user's authorship for commits.
-- Check whether README examples need updating and record the outcome, verification, and next step in `HANDOFF.md`.
 
 ## Verification
 

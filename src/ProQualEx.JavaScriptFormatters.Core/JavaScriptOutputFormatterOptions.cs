@@ -1,7 +1,7 @@
-namespace ProQualEx.JavaScriptFormatters;
+namespace ProQualEx.JavaScriptFormatters.Core;
 
 /// <summary>
-/// Configures how <see cref="JavaScriptOutputFormatter"/> writes a JavaScript object literal.
+/// Configures how a JavaScript object literal is written.
 /// </summary>
 public class JavaScriptOutputFormatterOptions
 {

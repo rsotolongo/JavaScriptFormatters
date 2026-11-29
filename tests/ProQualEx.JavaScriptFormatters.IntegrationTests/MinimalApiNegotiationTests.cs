@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
+using Microsoft.Extensions.DependencyInjection;
+using ProQualEx.JavaScriptFormatters.Core;
 using Xunit;
 
 namespace ProQualEx.JavaScriptFormatters.IntegrationTests;
@@ -120,6 +122,18 @@ public class MinimalApiNegotiationTests
 
         Assert.Contains("City: \"Anytown\"", body, StringComparison.Ordinal);
         Assert.Contains("State: \"CA\"", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task RegisteredSerializerWritesMinimalEndpointsAsync()
+    {
+        await using MinimalJavaScriptApi api = await MinimalJavaScriptApi.CreateAsync(
+            configureServices: static services => services.AddSingleton<IJavaScriptSerializer, StubJavaScriptSerializer>());
+
+        string body = await api.Client.GetStringAsync(
+            new Uri("api/single?format=js", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.Equal(StubJavaScriptSerializer.Output, body);
     }
 
     [Fact]

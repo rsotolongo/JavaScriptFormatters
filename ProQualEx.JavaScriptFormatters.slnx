@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/ProQualEx.JavaScriptFormatters/ProQualEx.JavaScriptFormatters.csproj" />
+    <Project Path="src/ProQualEx.JavaScriptFormatters.Core/ProQualEx.JavaScriptFormatters.Core.csproj" />
+    <Project Path="src/ProQualEx.JavaScriptFormatters.Web/ProQualEx.JavaScriptFormatters.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ProQualEx.JavaScriptFormatters.IntegrationTests/ProQualEx.JavaScriptFormatters.IntegrationTests.csproj" />

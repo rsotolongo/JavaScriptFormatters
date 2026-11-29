@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace ProQualEx.JavaScriptFormatters;
+namespace ProQualEx.JavaScriptFormatters.Core;
 
 internal static class JavaScriptVariableName
 {

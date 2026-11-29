@@ -1,12 +1,12 @@
 using System.Text;
 using System.Text.Json;
 
-namespace ProQualEx.JavaScriptFormatters;
+namespace ProQualEx.JavaScriptFormatters.Core;
 
 /// <summary>
-/// Serializes any object as a JavaScript object literal, without content negotiation or MVC. Use it from
-/// minimal API endpoints, background jobs and file generation; <see cref="JavaScriptOutputFormatter"/> and
-/// <see cref="JavaScriptHttpResult{TValue}"/> are built on top of it.
+/// Serializes any object as a JavaScript object literal, without content negotiation or ASP.NET Core. Use it
+/// from console applications, background jobs and file generation; the ASP.NET Core integration in
+/// <c language="csharp">ProQualEx.JavaScriptFormatters.Web</c> is built on top of it.
 /// </summary>
 public static class JavaScriptSerializer
 {
@@ -63,6 +63,46 @@ public static class JavaScriptSerializer
         ArgumentException.ThrowIfNullOrWhiteSpace(variableName);
 
         return Write(value, value?.GetType(), variableName, options, serializerOptions);
+    }
+
+    /// <summary>
+    /// Parses a JSON document and writes it as a JavaScript object literal. A string passed here is always
+    /// treated as JSON; cast it to <see cref="object"/> to write it as a string value instead.
+    /// </summary>
+    /// <param name="json">The JSON text.</param>
+    /// <param name="options">The literal options, or null for the defaults.</param>
+    /// <param name="serializerOptions">The JSON options, or null to reuse the web defaults.</param>
+    /// <returns>The JavaScript source.</returns>
+    /// <exception cref="JsonException">The text is not valid JSON.</exception>
+    public static string Serialize(string json, JavaScriptOutputFormatterOptions? options = null, JsonSerializerOptions? serializerOptions = null)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+
+        using var document = JsonDocument.Parse(json);
+
+        return Serialize(document.RootElement, typeof(object), options, serializerOptions);
+    }
+
+    /// <summary>
+    /// Parses a JSON document and writes it as a JavaScript object literal declared with the exact variable name given.
+    /// </summary>
+    /// <param name="json">The JSON text.</param>
+    /// <param name="variableName">The declaration name; an unusable name falls back to the default.</param>
+    /// <param name="options">The literal options, or null for the defaults.</param>
+    /// <param name="serializerOptions">The JSON options, or null to reuse the web defaults.</param>
+    /// <returns>The JavaScript source.</returns>
+    /// <exception cref="JsonException">The text is not valid JSON.</exception>
+    public static string Serialize(
+        string json,
+        string variableName,
+        JavaScriptOutputFormatterOptions? options = null,
+        JsonSerializerOptions? serializerOptions = null)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+
+        using var document = JsonDocument.Parse(json);
+
+        return Serialize(document.RootElement, variableName, options, serializerOptions);
     }
 
     /// <summary>

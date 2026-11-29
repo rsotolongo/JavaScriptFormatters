@@ -2,8 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.Extensions.Primitives;
+using ProQualEx.JavaScriptFormatters.Core;
 
-namespace ProQualEx.JavaScriptFormatters;
+namespace ProQualEx.JavaScriptFormatters.Web;
 
 // The framework's FormatFilter would also honor ?format=, but it applies to every format and answers
 // 404 for unknown ones. This one only reacts to the formats registered by this package, so the JSON and

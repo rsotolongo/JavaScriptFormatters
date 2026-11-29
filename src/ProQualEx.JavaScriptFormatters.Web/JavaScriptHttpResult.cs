@@ -3,8 +3,9 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using ProQualEx.JavaScriptFormatters.Core;
 
-namespace ProQualEx.JavaScriptFormatters;
+namespace ProQualEx.JavaScriptFormatters.Web;
 
 /// <summary>
 /// A minimal API result that returns <see cref="Results"/>-style JSON by default, or a JavaScript object
@@ -36,19 +37,19 @@ public sealed class JavaScriptHttpResult<TValue>(
         return WriteAsync(httpContext);
     }
 
-    private static JsonSerializerOptions ResolveJsonOptions(HttpContext httpContext)
+    private static JsonSerializerOptions? ResolveJsonOptions(HttpContext httpContext)
     {
         return httpContext
             .RequestServices
             .GetService<IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>>()
             ?.Value
-            .SerializerOptions ?? JavaScriptSerializer.DefaultSerializerOptions;
+            .SerializerOptions;
     }
 
     private async Task WriteAsync(HttpContext httpContext)
     {
         CancellationToken cancellationToken = httpContext.RequestAborted;
-        JsonSerializerOptions json = serializerOptions ?? ResolveJsonOptions(httpContext);
+        JsonSerializerOptions? json = serializerOptions ?? ResolveJsonOptions(httpContext);
         JavaScriptMediaType.AdvertiseVary(httpContext);
 
         if (!JavaScriptMediaType.IsRequested(httpContext))
@@ -57,7 +58,8 @@ public sealed class JavaScriptHttpResult<TValue>(
             return;
         }
 
-        string script = JavaScriptSerializer.Serialize(value, declaredType ?? typeof(TValue), options, json);
+        IJavaScriptSerializer serializer = httpContext.RequestServices.GetRequiredService<IJavaScriptSerializer>();
+        string script = serializer.Serialize(value, declaredType ?? typeof(TValue), options, json);
         httpContext.Response.ContentType = JavaScriptMediaType.ResponseContentType;
         await httpContext.Response.WriteAsync(script, Encoding.UTF8, cancellationToken).ConfigureAwait(false);
     }

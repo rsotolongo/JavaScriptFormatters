@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\ProQualEx.JavaScriptFormatters\ProQualEx.JavaScriptFormatters.csproj" />
+    <ProjectReference Include="..\..\src\ProQualEx.JavaScriptFormatters.Web\ProQualEx.JavaScriptFormatters.Web.csproj" />
   </ItemGroup>
 
 </Project>

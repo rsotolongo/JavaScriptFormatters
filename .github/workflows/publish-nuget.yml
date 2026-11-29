@@ -59,7 +59,9 @@ jobs:
       - name: Pack
         env:
           PACKAGE_VERSION: ${{ steps.version.outputs.version }}
-        run: dotnet pack src/ProQualEx.JavaScriptFormatters/ProQualEx.JavaScriptFormatters.csproj --configuration Release --no-build --output artifacts "-p:Version=$env:PACKAGE_VERSION"
+        run: |
+          dotnet pack src/ProQualEx.JavaScriptFormatters.Core/ProQualEx.JavaScriptFormatters.Core.csproj --configuration Release --no-build --output artifacts "-p:Version=$env:PACKAGE_VERSION"
+          dotnet pack src/ProQualEx.JavaScriptFormatters.Web/ProQualEx.JavaScriptFormatters.Web.csproj --configuration Release --no-build --output artifacts "-p:Version=$env:PACKAGE_VERSION"
 
       - name: Upload package artifacts
         uses: actions/upload-artifact@v7

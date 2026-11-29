@@ -1,4 +1,4 @@
-namespace ProQualEx.JavaScriptFormatters;
+namespace ProQualEx.JavaScriptFormatters.Core;
 
 /// <summary>
 /// The JavaScript variable declaration written in front of the object literal.
