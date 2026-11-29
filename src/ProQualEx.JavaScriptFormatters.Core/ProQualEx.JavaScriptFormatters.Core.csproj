@@ -6,7 +6,7 @@
     <PackageId>ProQualEx.JavaScriptFormatters.Core</PackageId>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>javascript;serializer;object-literal;json</PackageTags>
-    <Version>0.3.0</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
     <None Update="icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
