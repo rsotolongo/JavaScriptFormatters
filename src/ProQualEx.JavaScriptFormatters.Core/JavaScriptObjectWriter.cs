@@ -11,12 +11,12 @@ internal sealed class JavaScriptObjectWriter
     private static readonly string LineSeparator = char.ConvertFromUtf32(0x2028);
     private static readonly string ParagraphSeparator = char.ConvertFromUtf32(0x2029);
     private readonly StringBuilder _builder = new();
-    private readonly JavaScriptOutputFormatterOptions _options;
+    private readonly JavaScriptOutputFormatterOptions _formatterOptions;
     private readonly JsonSerializerOptions _serializerOptions;
 
-    internal JavaScriptObjectWriter(JavaScriptOutputFormatterOptions options, JsonSerializerOptions serializerOptions)
+    internal JavaScriptObjectWriter(JavaScriptOutputFormatterOptions formatterOptions, JsonSerializerOptions serializerOptions)
     {
-        _options = options;
+        _formatterOptions = formatterOptions;
         _serializerOptions = serializerOptions;
     }
 
@@ -145,7 +145,7 @@ internal sealed class JavaScriptObjectWriter
             return;
         }
 
-        if (!_options.QuotePropertyNames && JavaScriptIdentifierPolicy.IsIdentifier(name))
+        if (!_formatterOptions.QuotePropertyNames && JavaScriptIdentifierPolicy.IsIdentifier(name))
         {
             _builder.Append(name);
             return;
@@ -156,7 +156,7 @@ internal sealed class JavaScriptObjectWriter
 
     private void WriteNewLine(int depth)
     {
-        if (!_options.WriteIndented)
+        if (_formatterOptions.WriteCompacted)
         {
             return;
         }
@@ -166,7 +166,7 @@ internal sealed class JavaScriptObjectWriter
 
     private void WriteValueSeparator()
     {
-        if (_options.WriteIndented)
+        if (!_formatterOptions.WriteCompacted)
         {
             _builder.Append(": ");
             return;

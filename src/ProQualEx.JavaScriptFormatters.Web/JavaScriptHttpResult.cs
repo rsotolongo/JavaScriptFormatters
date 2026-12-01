@@ -14,12 +14,12 @@ namespace ProQualEx.JavaScriptFormatters.Web;
 /// </summary>
 /// <typeparam name="TValue">The payload type.</typeparam>
 /// <param name="value">The payload.</param>
-/// <param name="options">The literal options, or null for the defaults.</param>
+/// <param name="formatterOptions">The literal options, or null for the defaults.</param>
 /// <param name="serializerOptions">The JSON options, or null to reuse the application's.</param>
-/// <param name="declaredType">The type the variable name is derived from, or null to use <typeparamref name="TValue"/>.</param>
+/// <param name="declaredType">The type the binding name is derived from, or null to use <typeparamref name="TValue"/>.</param>
 public sealed class JavaScriptHttpResult<TValue>(
     TValue value,
-    JavaScriptOutputFormatterOptions? options = null,
+    JavaScriptOutputFormatterOptions? formatterOptions = null,
     JsonSerializerOptions? serializerOptions = null,
     Type? declaredType = null) : IResult, IValueHttpResult, IValueHttpResult<TValue>
 {
@@ -59,7 +59,8 @@ public sealed class JavaScriptHttpResult<TValue>(
         }
 
         IJavaScriptSerializer serializer = httpContext.RequestServices.GetRequiredService<IJavaScriptSerializer>();
-        string script = serializer.Serialize(value, declaredType ?? typeof(TValue), options, json);
+        string script = serializer.Serialize(
+            value, JavaScriptQueryOptions.Resolve(httpContext, formatterOptions), json, declaredType ?? typeof(TValue));
         httpContext.Response.ContentType = JavaScriptMediaType.ResponseContentType;
         await httpContext.Response.WriteAsync(script, Encoding.UTF8, cancellationToken).ConfigureAwait(false);
     }

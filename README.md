@@ -36,7 +36,7 @@ dotnet add package ProQualEx.JavaScriptFormatters.Core
 ```csharp
 using ProQualEx.JavaScriptFormatters.Core;
 
-Console.WriteLine(JavaScriptSerializer.Serialize("""{"name":"John Doe","age":30}""", "profile"));
+Console.WriteLine(JavaScriptSerializer.Serialize("""{"name":"John Doe","age":30}""", new JavaScriptOutputFormatterOptions { BindingName = "profile" }));
 ```
 
 ASP.NET Core:
@@ -67,7 +67,7 @@ dotnet pack src/ProQualEx.JavaScriptFormatters.Core/ProQualEx.JavaScriptFormatte
 dotnet pack src/ProQualEx.JavaScriptFormatters.Web/ProQualEx.JavaScriptFormatters.Web.csproj -c Release --no-build -o artifacts
 ```
 
-`tests/ProQualEx.JavaScriptFormatters.Tests` covers the writer, identifier rules, variable naming, and
+`tests/ProQualEx.JavaScriptFormatters.Tests` covers the writer, identifier rules, binding naming, and
 serializer of the core package. `tests/ProQualEx.JavaScriptFormatters.IntegrationTests` uses Kestrel to
 exercise the web package's MVC and Minimal API content negotiation.
 

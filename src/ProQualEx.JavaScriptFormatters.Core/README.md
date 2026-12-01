@@ -41,14 +41,14 @@ dotnet add package ProQualEx.JavaScriptFormatters.Core
 
 ### 1. Serialize JSON text
 
-A `string` passed to `JavaScriptSerializer.Serialize` is parsed as JSON. The second argument names the variable.
+A `string` passed to `JavaScriptSerializer.Serialize` is parsed as JSON. Name the binding with `BindingName` in the options.
 
 ```csharp
 using ProQualEx.JavaScriptFormatters.Core;
 
 var json = """{"name":"John Doe","age":30,"address":{"city":"Anytown"}}""";
 
-Console.WriteLine(JavaScriptSerializer.Serialize(json, "profile"));
+Console.WriteLine(JavaScriptSerializer.Serialize(json, new JavaScriptOutputFormatterOptions { BindingName = "profile" }));
 ```
 
 ```javascript
@@ -61,13 +61,13 @@ const profile = {
 };
 ```
 
-Without a name the variable is called `value`. Invalid JSON throws a `JsonException`, and a `null` string
+Without a `BindingName` the binding is called `value`. Invalid JSON throws a `JsonException`, and a `null` string
 throws `ArgumentNullException`:
 
 ```csharp
 try
 {
-    JavaScriptSerializer.Serialize("{not json", "profile");
+    JavaScriptSerializer.Serialize("{not json");
 }
 catch (JsonException exception)
 {
@@ -77,12 +77,12 @@ catch (JsonException exception)
 
 ### 2. Serialize .NET objects
 
-Any object works. The variable name is derived from the type when it lives in a namespace
+Any object works. The binding name is derived from the type when it lives in a namespace
 (`MyApp.Profile` becomes `profile`) and falls back to `value` for primitives, framework types, anonymous types and
-types in the global namespace, such as a record declared in top-level statements. Pass a name to avoid depending on that.
+types in the global namespace, such as a record declared in top-level statements. Set `BindingName` to avoid depending on that.
 
 ```csharp
-var script = JavaScriptSerializer.Serialize(new Profile("John Doe", 30), "hero");   // const hero = { ... };
+var script = JavaScriptSerializer.Serialize(new Profile("John Doe", 30), formatterOptions: new JavaScriptOutputFormatterOptions { BindingName = "hero" });   // const hero = { ... };
 
 public sealed record Profile(string Name, int Age);
 ```
@@ -95,31 +95,26 @@ To write a `string` as a string value instead of parsing it, pass it as an `obje
 ```csharp
 var options = new JavaScriptOutputFormatterOptions
 {
-    WriteIndented = false,                 // one line instead of 4-space indentation
-    VariableKind = JavaScriptVariableKind.Let,
+    WriteCompacted = true,                 // one line instead of 4-space indentation
+    DeclarationKind = JavaScriptDeclarationKind.Let,
+    BindingName = "profile",              // used whatever the type; null derives it from the type
     // QuotePropertyNames = true,          // always quote keys
     // ExportAsDefault = true,             // export default { ... };
-    // DefaultVariableName = "data",       // used when no name can be derived
 };
 
-Console.WriteLine(JavaScriptSerializer.Serialize(json, "profile", options));
+Console.WriteLine(JavaScriptSerializer.Serialize(json, options));
 // let profile = {name:"John Doe",age:30,address:{city:"Anytown"}};
 ```
 
 `JavaScriptOutputFormatterOptions` is described in [Configuration](#configuration).
 
-### 4. Write a file, a stream or bytes
+### 4. Write a file
 
 ```csharp
-await File.WriteAllTextAsync("profile.js", JavaScriptSerializer.Serialize(json, "profile"));
-
-await using var stream = File.Create("profile.js");
-await JavaScriptSerializer.SerializeToStreamAsync(stream, new Profile("John Doe", 30), options);
-
-byte[] utf8 = JavaScriptSerializer.SerializeToUtf8Bytes(new Profile("John Doe", 30));
+await File.WriteAllTextAsync("profile.js", JavaScriptSerializer.Serialize(json, new JavaScriptOutputFormatterOptions { BindingName = "profile" }));
 ```
 
-The output is UTF-8 without a byte order mark and always ends with a semicolon.
+The output always ends with a semicolon.
 
 ### 5. Use dependency injection
 
@@ -150,7 +145,7 @@ public sealed record Profile(string Name, int Age);
 
 public sealed class ProfileExporter(IJavaScriptSerializer serializer)
 {
-    public string Export(Profile profile) => serializer.Serialize(profile, "profile");
+    public string Export(Profile profile) => serializer.Serialize(profile, formatterOptions: new JavaScriptOutputFormatterOptions { BindingName = "profile" });
 }
 ```
 
@@ -164,22 +159,22 @@ the console guide above.
 
 | Option | Default | Effect |
 |---|---|---|
-| `WriteIndented` | `true` | Multi-line with 4-space indentation, or a single compact line. |
+| `WriteCompacted` | `false` | `false` writes multiple lines with 4-space indentation; `true` writes a single line without whitespace. |
 | `QuotePropertyNames` | `false` | `false` drops the quotes for keys that are valid JavaScript identifiers; `true` always quotes. |
-| `VariableKind` | `Const` | `const`, `let` or `var`. |
-| `DefaultVariableName` | `"value"` | Name used when the result type carries no usable name (primitives, `object`, `System` types, anonymous types) or when the derived name would be invalid. |
-| `ExportAsDefault` | `false` | Writes `export default { ... };` for ES modules instead of a declaration; the variable name is then unused. |
+| `DeclarationKind` | `Const` | `const`, `let` or `var`. |
+| `BindingName` | `null` | Name written in front of the literal, whatever the type. When `null`, the name is derived from the type, and `"value"` is the last resort. A name that is not a valid identifier is ignored. |
+| `ExportAsDefault` | `false` | Writes `export default { ... };` for ES modules instead of a declaration; the binding name is then unused. |
 
-Output is always UTF-8 and always ends with a semicolon.
+Output always ends with a semicolon.
 
-## Variable name
+## Binding name
 
 The name comes from the result's declared type, camel-cased with `JsonNamingPolicy.CamelCase`:
 `Profile` → `const profile = ...`, `Dictionary<,>` → `dictionary`, `Profile[]` → the element name
 `profile`. The type name is used as-is apart from the casing, so a DTO called `ProfileResponse` yields
 `profileResponse`. Nullable wrappers are unwrapped. Anything that cannot produce a legal identifier —
 primitives, `object`, framework types, anonymous types, or a type whose camel-cased name is a reserved
-word — falls back to `DefaultVariableName`, and an unusable `DefaultVariableName` falls back to `"value"`.
+word — falls back to `"value"`.
 
 ## Key and value rules
 
@@ -198,25 +193,22 @@ word — falls back to `DefaultVariableName`, and an unusable `DefaultVariableNa
 ## JavaScriptSerializer
 
 For console applications, jobs, file generation, embedded scripts or tests there is a direct serializer
-that does not depend on ASP.NET Core, and it is the only place where you can name the binding yourself:
+that does not depend on ASP.NET Core:
 
 ```csharp
-string script = JavaScriptSerializer.Serialize(profile, typeof(Profile));      // const profile = { ... };
-string named  = JavaScriptSerializer.Serialize(profile, "hero");               // const hero = { ... };
-string fromJson = JavaScriptSerializer.Serialize(json, "hero");                // json is parsed, then written
-byte[] utf8   = JavaScriptSerializer.SerializeToUtf8Bytes(profile);
-await JavaScriptSerializer.SerializeToStreamAsync(stream, profile);
+string script = JavaScriptSerializer.Serialize(profile, declaredType: typeof(Profile));      // const profile = { ... };
+string named  = JavaScriptSerializer.Serialize(profile, formatterOptions: new() { BindingName = "hero" });   // const hero = { ... };
+string fromJson = JavaScriptSerializer.Serialize(json);                // json is parsed, then written
 ```
 
 Every method is also on `IJavaScriptSerializer`, implemented by `JavaScriptSerializerService`, which
 delegates to the static class.
 
 A `string` argument is always parsed as JSON and throws `JsonException` when it is not valid JSON. To write a
-string as a string value, pass it as an `object`: `Serialize((object)text)`. A JSON string without a variable
-name is declared with `DefaultVariableName`.
+string as a string value, pass it as an `object`: `Serialize((object)text)`. A JSON string is declared with `BindingName`, or `value` when it is not set.
 
-A `variableName` that cannot legally be a binding name (spaces, digits up front, reserved words) falls
-back to `DefaultVariableName`, then to `"value"`, so the output is always syntactically valid.
+A `BindingName` that cannot legally be a binding name (spaces, digits up front, reserved words) is ignored:
+the name is then derived from the type, and `"value"` is the last resort, so the output is always syntactically valid.
 
 ## Limitations
 

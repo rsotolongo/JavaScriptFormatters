@@ -31,25 +31,25 @@ public class JavaScriptSerializerJsonTests
     }
 
     [Fact]
-    public void SerializeWithJsonAndVariableNameUsesTheName()
+    public void SerializeWithJsonAndBindingNameUsesTheName()
     {
         // lang=json
         const string json = """{"age":30}""";
 
-        string result = JavaScriptSerializer.Serialize(json, "profile");
+        string result = JavaScriptSerializer.Serialize(json, new JavaScriptOutputFormatterOptions { BindingName = "profile" });
 
         Assert.Equal("const profile = {\n    age: 30\n};", result);
     }
 
     [Fact]
-    public void SerializeWithJsonHonorsTheLiteralOptions()
+    public void SerializeWithJsonHonorsTheFormatterOptions()
     {
-        JavaScriptOutputFormatterOptions options = new() { WriteIndented = false, VariableKind = JavaScriptVariableKind.Let };
+        JavaScriptOutputFormatterOptions options = new() { WriteCompacted = true, DeclarationKind = JavaScriptDeclarationKind.Let, BindingName = "profile" };
 
         // lang=json
         const string json = """{"age":30}""";
 
-        string result = JavaScriptSerializer.Serialize(json, "profile", options);
+        string result = JavaScriptSerializer.Serialize(json, options);
 
         Assert.Equal("let profile = {age:30};", result);
     }
@@ -68,14 +68,6 @@ public class JavaScriptSerializerJsonTests
     public void SerializeWithJsonRejectsInvalidJson()
     {
         Assert.ThrowsAny<JsonException>(static () => JavaScriptSerializer.Serialize("{not json"));
-    }
-
-    [Fact]
-    public void SerializeWithJsonRejectsANullString()
-    {
-        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(static () => JavaScriptSerializer.Serialize(null!));
-
-        Assert.Equal("json", exception.ParamName);
     }
 
     [Fact]

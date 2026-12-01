@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
 using ProQualEx.JavaScriptFormatters.Core;
+using ProQualEx.JavaScriptFormatters.IntegrationTests.Models;
 using Xunit;
 
 namespace ProQualEx.JavaScriptFormatters.IntegrationTests;
@@ -11,7 +13,8 @@ public class ContentNegotiationTests
     [Fact]
     public async Task AcceptTextJavascriptReturnsJavaScriptLiteralAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
         using HttpRequestMessage request = new(HttpMethod.Get, new Uri("api/profile", UriKind.Relative));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/javascript"));
 
@@ -25,8 +28,9 @@ public class ContentNegotiationTests
     [Fact]
     public async Task RegisteredSerializerWritesControllerResultsAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync(
-            configureServices: static services => services.AddSingleton<IJavaScriptSerializer, StubJavaScriptSerializer>());
+        JavaScriptApi api = await JavaScriptApi.CreateAsync(
+            configureServices: static services => services.AddSingleton<IJavaScriptSerializer, StubJavaScriptSerializer>()).ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         string body = await api.Client.GetStringAsync(
             new Uri("api/profile?format=js", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -37,7 +41,8 @@ public class ContentNegotiationTests
     [Fact]
     public async Task FormatJsQueryReturnsJavaScriptLiteralAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         string body = await api.Client.GetStringAsync(
             new Uri("api/profile?format=js", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -46,9 +51,36 @@ public class ContentNegotiationTests
     }
 
     [Fact]
+    public async Task MinimizedTrueQueryReturnsCompactLiteralAsync()
+    {
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
+
+        string body = await api.Client.GetStringAsync(
+            new Uri("api/profile?format=js&minimized=True", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.StartsWith("const profile = {", body, StringComparison.Ordinal);
+        Assert.DoesNotContain('\n', body);
+    }
+
+    [Fact]
+    public async Task AllQueryKeysCombineOnTheMvcFormatterAsync()
+    {
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
+
+        string body = await api.Client.GetStringAsync(
+            new Uri("api/profile?format=js&name=hero&declaration=var&minimized=true&quoted=true", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+
+        Assert.StartsWith("var hero = {\"name\":\"John Doe\",\"age\":30,", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task AcceptApplicationJavascriptReturnsJavaScriptLiteralAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
         using HttpRequestMessage request = new(HttpMethod.Get, new Uri("api/profile", UriKind.Relative));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/javascript"));
 
@@ -60,14 +92,15 @@ public class ContentNegotiationTests
     [Fact]
     public async Task NoAcceptHeaderKeepsJsonAsTheDefaultAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         using HttpResponseMessage response = await api.Client.GetAsync(
             new Uri("api/profile", UriKind.Relative), TestContext.Current.CancellationToken);
 
         Assert.Equal("application/json; charset=utf-8", response.Content.Headers.ContentType?.ToString());
         Assert.Equal(
-            // lang=json
+            /*lang=json,strict*/
             """
             {"name":"John Doe","age":30,"address":{"city":"Anytown","state":"CA"}}
             """,
@@ -77,7 +110,8 @@ public class ContentNegotiationTests
     [Fact]
     public async Task WildcardAcceptKeepsJsonAsTheDefaultAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
         using HttpRequestMessage request = new(HttpMethod.Get, new Uri("api/profile", UriKind.Relative));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("*/*"));
 
@@ -89,7 +123,8 @@ public class ContentNegotiationTests
     [Fact]
     public async Task AcceptJsonStillReturnsJsonAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
         using HttpRequestMessage request = new(HttpMethod.Get, new Uri("api/profile", UriKind.Relative));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
@@ -102,7 +137,8 @@ public class ContentNegotiationTests
     [Fact]
     public async Task ResponseAdvertisesVaryAcceptAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
         using HttpRequestMessage request = new(HttpMethod.Get, new Uri("api/profile", UriKind.Relative));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/javascript"));
 
@@ -114,7 +150,8 @@ public class ContentNegotiationTests
     [Fact]
     public async Task FormatJsonQueryStillReturnsJsonAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         using HttpResponseMessage response = await api.Client.GetAsync(
             new Uri("api/profile?format=json", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -125,7 +162,8 @@ public class ContentNegotiationTests
     [Fact]
     public async Task AcceptXmlStillReturnsXmlAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
         using HttpRequestMessage request = new(HttpMethod.Get, new Uri("api/person", UriKind.Relative));
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/xml"));
 
@@ -139,7 +177,8 @@ public class ContentNegotiationTests
     [Fact]
     public async Task UnknownFormatQueryKeepsTheJsonBehaviorUnchangedAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         using HttpResponseMessage response = await api.Client.GetAsync(
             new Uri("api/profile?format=csv", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -151,7 +190,8 @@ public class ContentNegotiationTests
     [Fact]
     public async Task ExplicitProducesAttributeWinsOverFormatQueryAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         using HttpResponseMessage response = await api.Client.GetAsync(
             new Uri("api/locked?format=js", UriKind.Relative), TestContext.Current.CancellationToken);

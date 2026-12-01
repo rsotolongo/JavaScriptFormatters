@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using ProQualEx.JavaScriptFormatters.Core;
@@ -15,13 +16,13 @@ public class JavaScriptSerializerTests
     };
 
     [Fact]
-    public void SerializeDerivesVariableNameFromDeclaredType()
+    public void SerializeDerivesBindingNameFromDeclaredType()
     {
         Address address = new("Anytown", "CA");
 
         Assert.Equal(
             string.Join("\n", "const address = {", "    city: \"Anytown\",", "    state: \"CA\"", "};"),
-            JavaScriptSerializer.Serialize(address, typeof(Address), serializerOptions: WebOptions));
+            JavaScriptSerializer.Serialize(address, serializerOptions: WebOptions, declaredType: typeof(Address)));
     }
 
     [Fact]
@@ -35,37 +36,36 @@ public class JavaScriptSerializerTests
     [Fact]
     public void SerializeFallsBackForTypesWithoutAUsableName()
     {
-        Assert.Equal("const value = 42;", JavaScriptSerializer.Serialize(42, typeof(int), serializerOptions: WebOptions));
-        Assert.Equal("const value = null;", JavaScriptSerializer.Serialize(value: null, typeof(object), serializerOptions: WebOptions));
+        Assert.Equal("const value = 42;", JavaScriptSerializer.Serialize(42, serializerOptions: WebOptions, declaredType: typeof(int)));
+        Assert.Equal("const value = null;", JavaScriptSerializer.Serialize(value: null, serializerOptions: WebOptions, declaredType: typeof(object)));
     }
 
     [Fact]
-    public void SerializeUsesTheConfiguredDefaultVariableName()
+    public void SerializeUsesTheConfiguredBindingNameForUnnamedTypes()
     {
-        JavaScriptOutputFormatterOptions options = new() { DefaultVariableName = "data" };
+        JavaScriptOutputFormatterOptions options = new() { BindingName = "data" };
 
-        Assert.Equal("const data = 42;", JavaScriptSerializer.Serialize(42, typeof(int), options, WebOptions));
+        Assert.Equal("const data = 42;", JavaScriptSerializer.Serialize(42, options, WebOptions, typeof(int)));
     }
 
     [Fact]
-    public void SerializeWithExplicitVariableNameOverridesTheTypeDerivedOne()
+    public void SerializeUsesTheConfiguredBindingNameOverTheTypeDerivedOne()
     {
         Address address = new("Anytown", "CA");
 
-        string result = JavaScriptSerializer.Serialize(address, "profile", serializerOptions: WebOptions);
+        string result = JavaScriptSerializer.Serialize(address, formatterOptions: new JavaScriptOutputFormatterOptions { BindingName = "profile" }, serializerOptions: WebOptions);
 
         Assert.StartsWith("const profile = {", result, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void SerializeWithUnusableExplicitVariableNameFallsBack()
+    public void SerializeIgnoresAnUnusableConfiguredBindingName()
     {
         Address address = new("Anytown", "CA");
+        JavaScriptOutputFormatterOptions options = new() { BindingName = "1nvalid name" };
 
-        Assert.StartsWith(
-            "const value = {",
-            JavaScriptSerializer.Serialize(address, "1nvalid name", serializerOptions: WebOptions),
-            StringComparison.Ordinal);
+        Assert.StartsWith("const address = {", JavaScriptSerializer.Serialize(address, formatterOptions: options, serializerOptions: WebOptions), StringComparison.Ordinal);
+        Assert.Equal("const value = 42;", JavaScriptSerializer.Serialize(42, formatterOptions: options, serializerOptions: WebOptions));
     }
 
     [Fact]
@@ -75,11 +75,11 @@ public class JavaScriptSerializerTests
 
         Assert.StartsWith(
             "var address = {",
-            JavaScriptSerializer.Serialize(address, typeof(Address), new JavaScriptOutputFormatterOptions { VariableKind = JavaScriptVariableKind.Var }, WebOptions),
+            JavaScriptSerializer.Serialize(address, new JavaScriptOutputFormatterOptions { DeclarationKind = JavaScriptDeclarationKind.Var }, WebOptions, typeof(Address)),
             StringComparison.Ordinal);
         Assert.StartsWith(
             "export default {",
-            JavaScriptSerializer.Serialize(address, typeof(Address), new JavaScriptOutputFormatterOptions { ExportAsDefault = true }, WebOptions),
+            JavaScriptSerializer.Serialize(address, new JavaScriptOutputFormatterOptions { ExportAsDefault = true }, WebOptions, typeof(Address)),
             StringComparison.Ordinal);
     }
 
@@ -90,44 +90,6 @@ public class JavaScriptSerializerTests
 
         Assert.Equal(
             "const address = {city:\"Anytown\",state:\"CA\"};",
-            JavaScriptSerializer.Serialize(address, typeof(Address), new JavaScriptOutputFormatterOptions { WriteIndented = false }, WebOptions));
-    }
-
-    [Fact]
-    public void SerializeToUtf8BytesMatchesTheStringOverload()
-    {
-        Profile profile = new("John Doe", 30, new Address("Anytown", "CA"));
-
-        byte[] bytes = JavaScriptSerializer.SerializeToUtf8Bytes(profile, serializerOptions: WebOptions);
-
-        Assert.Equal(JavaScriptSerializer.Serialize(profile, serializerOptions: WebOptions), Encoding.UTF8.GetString(bytes));
-        Assert.True(bytes.Length > 0);
-
-        // A UTF-8 byte order mark would corrupt the file a script tag loads.
-        Assert.NotEqual<byte>(0xEF, bytes[0]);
-    }
-
-    [Fact]
-    public async Task SerializeToStreamWritesTheSameBytesAsync()
-    {
-        Profile profile = new("John Doe", 30, new Address("Anytown", "CA"));
-        await using MemoryStream output = new();
-
-        await JavaScriptSerializer.SerializeToStreamAsync(
-            output, profile, serializerOptions: WebOptions, cancellationToken: TestContext.Current.CancellationToken);
-
-        Assert.Equal(JavaScriptSerializer.SerializeToUtf8Bytes(profile, serializerOptions: WebOptions), output.ToArray());
-    }
-
-    [Fact]
-    public async Task SerializeToStreamRejectsANullStreamAsync()
-    {
-        Stream? missing = null;
-
-        ArgumentNullException exception = await Assert.ThrowsAsync<ArgumentNullException>(
-            () => JavaScriptSerializer.SerializeToStreamAsync(
-                missing!, new Address("Anytown", "CA"), cancellationToken: TestContext.Current.CancellationToken));
-
-        Assert.Equal("output", exception.ParamName);
+            JavaScriptSerializer.Serialize(address, new JavaScriptOutputFormatterOptions { WriteCompacted = true }, WebOptions, typeof(Address)));
     }
 }

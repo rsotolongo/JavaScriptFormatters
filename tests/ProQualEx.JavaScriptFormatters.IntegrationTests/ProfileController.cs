@@ -1,55 +1,101 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ProQualEx.JavaScriptFormatters.IntegrationTests.Models;
 
 namespace ProQualEx.JavaScriptFormatters.IntegrationTests;
 
+/// <summary>
+/// Serves fixed payloads to exercise content negotiation.
+/// </summary>
 [ApiController]
+[AllowAnonymous]
 [Route("api")]
 public sealed class ProfileController : ControllerBase
 {
+    /// <summary>
+    /// Returns a profile.
+    /// </summary>
+    /// <returns>The profile.</returns>
     [HttpGet("profile")]
-    public Profile GetProfile()
+    public ActionResult<Profile> GetProfile()
     {
-        return new Profile("John Doe", 30, new Address("Anytown", "CA"));
+        var result = new Profile("John Doe", 30, new Address("Anytown", "CA"));
+
+        return Ok(result);
     }
 
+    /// <summary>
+    /// Returns an XML-serializable person.
+    /// </summary>
+    /// <returns>The person.</returns>
     [HttpGet("person")]
-    public Person GetPerson()
+    public ActionResult<Person> GetPerson()
     {
-        return new Person();
+        var result = new Person();
+
+        return Ok(result);
     }
 
+    /// <summary>
+    /// Returns a scalar.
+    /// </summary>
+    /// <returns>The scalar.</returns>
     [HttpGet("scalar")]
-    public int GetScalar()
+    public ActionResult<int> GetScalar()
     {
-        return 42;
+        return Ok(42);
     }
 
+    /// <summary>
+    /// Returns an address book with a null note.
+    /// </summary>
+    /// <returns>The address book.</returns>
     [HttpGet("book")]
-    public AddressBook GetBook()
+    public ActionResult<AddressBook> GetBook()
     {
-        return new AddressBook("Ada", [new Address("Anytown", "CA"), new Address("Otherwhere", "NY")], Note: null);
+        var result = new AddressBook("Ada", [new Address("Anytown", "CA"), new Address("Otherwhere", "NY")], Note: null);
+
+        return Ok(result);
     }
 
+    /// <summary>
+    /// Returns a payload that must be escaped for script embedding.
+    /// </summary>
+    /// <returns>The payload.</returns>
     [HttpGet("html")]
-    public HtmlPayload GetHtml()
+    public ActionResult<HtmlPayload> GetHtml()
     {
-        return new HtmlPayload("</script><script>alert(1)</script>");
+        var result = new HtmlPayload("</script><script>alert(1)</script>");
+
+        return Ok(result);
     }
 
+    /// <summary>
+    /// Returns a dictionary with a prototype-polluting key.
+    /// </summary>
+    /// <returns>The dictionary.</returns>
     [HttpGet("prototype")]
-    public IReadOnlyDictionary<string, object?> GetPrototype()
+    public ActionResult<IReadOnlyDictionary<string, object?>> GetPrototype()
     {
-        return new Dictionary<string, object?>(StringComparer.Ordinal)
+        var result = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["__proto__"] = "polluted",
             ["name"] = "safe",
         };
+
+        return Ok(result);
     }
 
+    /// <summary>
+    /// Returns a profile whose content type is pinned to JSON.
+    /// </summary>
+    /// <returns>The profile.</returns>
     [Produces("application/json")]
     [HttpGet("locked")]
-    public Profile GetLocked()
+    public ActionResult<Profile> GetLocked()
     {
-        return new Profile("John Doe", 30, new Address("Anytown", "CA"));
+        var result = new Profile("Jane Roe", 41, new Address("Otherwhere", "NY"));
+
+        return Ok(result);
     }
 }

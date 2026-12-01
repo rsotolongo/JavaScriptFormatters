@@ -18,17 +18,17 @@ public static class JavaScriptEndpointConventionBuilderExtensions
     /// </summary>
     /// <typeparam name="TBuilder">The endpoint convention builder type.</typeparam>
     /// <param name="builder">The endpoint or group builder.</param>
-    /// <param name="options">The literal options, or null for the defaults.</param>
+    /// <param name="formatterOptions">The literal options, or null for the defaults.</param>
     /// <param name="serializerOptions">The JSON options, or null to reuse the application's.</param>
     /// <returns>The same builder.</returns>
     public static TBuilder WithJavaScriptNegotiation<TBuilder>(
         this TBuilder builder,
-        JavaScriptOutputFormatterOptions? options = null,
+        JavaScriptOutputFormatterOptions? formatterOptions = null,
         JsonSerializerOptions? serializerOptions = null)
         where TBuilder : IEndpointConventionBuilder
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        return builder.AddEndpointFilter(new JavaScriptNegotiationFilter(options, serializerOptions));
+        return builder.AddEndpointFilter(new JavaScriptNegotiationFilter(formatterOptions, serializerOptions));
     }
 }

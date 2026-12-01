@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
-using ProQualEx.JavaScriptFormatters.Core;
 
 namespace ProQualEx.JavaScriptFormatters.Web;
 

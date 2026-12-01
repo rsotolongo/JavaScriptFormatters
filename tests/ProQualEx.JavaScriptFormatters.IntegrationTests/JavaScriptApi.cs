@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProQualEx.JavaScriptFormatters.Core;
+using ProQualEx.JavaScriptFormatters.IntegrationTests.Models;
 using ProQualEx.JavaScriptFormatters.Web;
 using Xunit;
 
@@ -26,8 +27,8 @@ internal sealed class JavaScriptApi : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         Client.Dispose();
-        await _application.StopAsync(_application.Lifetime.ApplicationStopping);
-        await _application.DisposeAsync();
+        await _application.StopAsync(_application.Lifetime.ApplicationStopping).ConfigureAwait(false);
+        await _application.DisposeAsync().ConfigureAwait(false);
     }
 
     internal static async Task<JavaScriptApi> CreateAsync(
@@ -56,7 +57,7 @@ internal sealed class JavaScriptApi : IAsyncDisposable
         WebApplication app = builder.Build();
         app.Urls.Add("http://127.0.0.1:0");
         app.MapControllers();
-        await app.StartAsync(TestContext.Current.CancellationToken);
+        await app.StartAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
 
         return new JavaScriptApi(app, new HttpClient { BaseAddress = new Uri(GetAddress(app), UriKind.Absolute) });
     }

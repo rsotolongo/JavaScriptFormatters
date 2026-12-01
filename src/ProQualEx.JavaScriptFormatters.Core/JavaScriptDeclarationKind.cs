@@ -1,9 +1,9 @@
 namespace ProQualEx.JavaScriptFormatters.Core;
 
 /// <summary>
-/// The JavaScript variable declaration written in front of the object literal.
+/// The JavaScript declaration keyword written in front of the object literal.
 /// </summary>
-public enum JavaScriptVariableKind
+public enum JavaScriptDeclarationKind
 {
     /// <summary>
     /// Write <c language="javascript">const name = ...</c>.

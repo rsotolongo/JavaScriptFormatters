@@ -14,14 +14,14 @@ public static class JavaScriptValueExtensions
     /// </summary>
     /// <typeparam name="TValue">The payload type.</typeparam>
     /// <param name="value">The payload.</param>
-    /// <param name="options">The literal options, or null for the defaults.</param>
+    /// <param name="formatterOptions">The literal options, or null for the defaults.</param>
     /// <param name="serializerOptions">The JSON options, or null to reuse the application's.</param>
     /// <returns>A result to return from a minimal API endpoint.</returns>
     public static JavaScriptHttpResult<TValue> ToJavaScript<TValue>(
         this TValue value,
-        JavaScriptOutputFormatterOptions? options = null,
+        JavaScriptOutputFormatterOptions? formatterOptions = null,
         JsonSerializerOptions? serializerOptions = null)
     {
-        return new JavaScriptHttpResult<TValue>(value, options, serializerOptions);
+        return new JavaScriptHttpResult<TValue>(value, formatterOptions, serializerOptions);
     }
 }

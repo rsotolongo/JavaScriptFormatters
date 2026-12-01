@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,6 +10,8 @@ namespace ProQualEx.JavaScriptFormatters.Tests;
 
 public class JavaScriptSerializerServiceTests
 {
+    private static readonly JavaScriptOutputFormatterOptions HeroOptions = new() { BindingName = "hero" };
+
     private static readonly JsonSerializerOptions WebOptions = new(JsonSerializerDefaults.Web)
     {
         RespectNullableAnnotations = true,
@@ -29,16 +32,16 @@ public class JavaScriptSerializerServiceTests
     public void SerializeDeclaredTypeMatchesTheStaticSerializer()
     {
         Assert.Equal(
-            JavaScriptSerializer.Serialize(Sample, typeof(Profile), serializerOptions: WebOptions),
-            _serializer.Serialize(Sample, typeof(Profile), serializerOptions: WebOptions));
+            JavaScriptSerializer.Serialize(Sample, serializerOptions: WebOptions, declaredType: typeof(Profile)),
+            _serializer.Serialize(Sample, serializerOptions: WebOptions, declaredType: typeof(Profile)));
     }
 
     [Fact]
-    public void SerializeVariableNameMatchesTheStaticSerializer()
+    public void SerializeBindingNameMatchesTheStaticSerializer()
     {
         Assert.Equal(
-            JavaScriptSerializer.Serialize(Sample, "hero", serializerOptions: WebOptions),
-            _serializer.Serialize(Sample, "hero", serializerOptions: WebOptions));
+            JavaScriptSerializer.Serialize(Sample, formatterOptions: HeroOptions, serializerOptions: WebOptions),
+            _serializer.Serialize(Sample, formatterOptions: HeroOptions, serializerOptions: WebOptions));
     }
 
     [Fact]
@@ -51,30 +54,12 @@ public class JavaScriptSerializerServiceTests
     }
 
     [Fact]
-    public void SerializeJsonWithVariableNameMatchesTheStaticSerializer()
+    public void SerializeJsonWithBindingNameMatchesTheStaticSerializer()
     {
         // lang=json
         const string json = """{"a":1}""";
 
-        Assert.Equal(JavaScriptSerializer.Serialize(json, "data"), _serializer.Serialize(json, "data"));
-    }
-
-    [Fact]
-    public void SerializeToUtf8BytesMatchesTheStaticSerializer()
-    {
-        Assert.Equal(
-            JavaScriptSerializer.SerializeToUtf8Bytes(Sample, serializerOptions: WebOptions),
-            _serializer.SerializeToUtf8Bytes(Sample, serializerOptions: WebOptions));
-    }
-
-    [Fact]
-    public async Task SerializeToStreamAsyncWritesTheStaticSerializerOutputAsync()
-    {
-        await using MemoryStream output = new();
-
-        await _serializer.SerializeToStreamAsync(output, Sample, serializerOptions: WebOptions, cancellationToken: TestContext.Current.CancellationToken);
-
-        Assert.Equal(JavaScriptSerializer.Serialize(Sample, serializerOptions: WebOptions), Encoding.UTF8.GetString(output.ToArray()));
+        Assert.Equal(JavaScriptSerializer.Serialize(json, HeroOptions), _serializer.Serialize(json, HeroOptions));
     }
 
     [Fact]
@@ -122,42 +107,12 @@ public class JavaScriptSerializerServiceTests
 
     private sealed class CustomSerializer : IJavaScriptSerializer
     {
-        public string Serialize(object? value, JavaScriptOutputFormatterOptions? options = null, JsonSerializerOptions? serializerOptions = null)
+        public string Serialize(object? value, JavaScriptOutputFormatterOptions? formatterOptions = null, JsonSerializerOptions? serializerOptions = null, Type? declaredType = null)
         {
             throw new NotSupportedException();
         }
 
-        public string Serialize(object? value, Type? declaredType, JavaScriptOutputFormatterOptions? options = null, JsonSerializerOptions? serializerOptions = null)
-        {
-            throw new NotSupportedException();
-        }
-
-        public string Serialize(object? value, string variableName, JavaScriptOutputFormatterOptions? options = null, JsonSerializerOptions? serializerOptions = null)
-        {
-            throw new NotSupportedException();
-        }
-
-        public string Serialize(string json, JavaScriptOutputFormatterOptions? options = null, JsonSerializerOptions? serializerOptions = null)
-        {
-            throw new NotSupportedException();
-        }
-
-        public string Serialize(string json, string variableName, JavaScriptOutputFormatterOptions? options = null, JsonSerializerOptions? serializerOptions = null)
-        {
-            throw new NotSupportedException();
-        }
-
-        public byte[] SerializeToUtf8Bytes(object? value, JavaScriptOutputFormatterOptions? options = null, JsonSerializerOptions? serializerOptions = null)
-        {
-            throw new NotSupportedException();
-        }
-
-        public Task SerializeToStreamAsync(
-            Stream output,
-            object? value,
-            JavaScriptOutputFormatterOptions? options = null,
-            JsonSerializerOptions? serializerOptions = null,
-            CancellationToken cancellationToken = default)
+        public string Serialize(string json, JavaScriptOutputFormatterOptions? formatterOptions = null, JsonSerializerOptions? serializerOptions = null)
         {
             throw new NotSupportedException();
         }

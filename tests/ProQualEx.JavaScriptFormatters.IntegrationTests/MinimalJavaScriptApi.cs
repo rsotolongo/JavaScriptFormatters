@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProQualEx.JavaScriptFormatters.Core;
+using ProQualEx.JavaScriptFormatters.IntegrationTests.Models;
 using ProQualEx.JavaScriptFormatters.Web;
 using Xunit;
 
@@ -29,13 +30,13 @@ internal sealed class MinimalJavaScriptApi : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         Client.Dispose();
-        await _application.StopAsync(_application.Lifetime.ApplicationStopping);
-        await _application.DisposeAsync();
+        await _application.StopAsync(_application.Lifetime.ApplicationStopping).ConfigureAwait(false);
+        await _application.DisposeAsync().ConfigureAwait(false);
     }
 
     internal static async Task<MinimalJavaScriptApi> CreateAsync(
         Action<Microsoft.AspNetCore.Http.Json.JsonOptions>? configureJson = null,
-        JavaScriptOutputFormatterOptions? literalOptions = null,
+        JavaScriptOutputFormatterOptions? formatterOptions = null,
         Action<IServiceCollection>? configureServices = null)
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
@@ -52,15 +53,15 @@ internal sealed class MinimalJavaScriptApi : IAsyncDisposable
 
         app
             .MapGet("api/single", static () => new Address("Anytown", "CA"))
-            .WithJavaScriptNegotiation(literalOptions);
+            .WithJavaScriptNegotiation(formatterOptions);
 
-        RouteGroupBuilder group = app.MapGroup("api/group").WithJavaScriptNegotiation(literalOptions);
+        RouteGroupBuilder group = app.MapGroup("api/group").WithJavaScriptNegotiation(formatterOptions);
         group.MapGet("address", static () => new Address("Otherwhere", "NY"));
 
         app.MapGet("api/explicit", static () => new Address("Third", "TX").ToJavaScript());
         app.MapGet("api/missing", static () => Results.NotFound());
 
-        await app.StartAsync(TestContext.Current.CancellationToken);
+        await app.StartAsync(TestContext.Current.CancellationToken).ConfigureAwait(false);
 
         return new MinimalJavaScriptApi(app, new HttpClient { BaseAddress = new Uri(GetAddress(app), UriKind.Absolute) });
     }

@@ -1,23 +1,26 @@
+using System.Runtime.CompilerServices;
 using System.Text.Encodings.Web;
 using ProQualEx.JavaScriptFormatters.Core;
+using ProQualEx.JavaScriptFormatters.IntegrationTests.Models;
 using Xunit;
 
 namespace ProQualEx.JavaScriptFormatters.IntegrationTests;
 
 public class JavaScriptDocumentTests
 {
-    public static TheoryData<JavaScriptVariableKind, string> VariableKinds => new()
+    public static TheoryData<JavaScriptDeclarationKind, string> DeclarationKinds => new()
     {
-        { JavaScriptVariableKind.Const, "const" },
-        { JavaScriptVariableKind.Let, "let" },
-        { JavaScriptVariableKind.Var, "var" },
+        { JavaScriptDeclarationKind.Const, "const" },
+        { JavaScriptDeclarationKind.Let, "let" },
+        { JavaScriptDeclarationKind.Var, "var" },
     };
 
     [Theory]
-    [MemberData(nameof(VariableKinds))]
-    public async Task VariableKindWritesTheChosenKeywordAsync(JavaScriptVariableKind kind, string keyword)
+    [MemberData(nameof(DeclarationKinds))]
+    public async Task DeclarationKindWritesTheChosenKeywordAsync(JavaScriptDeclarationKind kind, string keyword)
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync(options => options.VariableKind = kind);
+        JavaScriptApi api = await JavaScriptApi.CreateAsync(options => options.DeclarationKind = kind).ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         string body = await api.Client.GetStringAsync(
             new Uri("api/profile?format=js", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -29,7 +32,8 @@ public class JavaScriptDocumentTests
     [Fact]
     public async Task ExportAsDefaultWritesAnEsModuleDefaultAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync(static options => options.ExportAsDefault = true);
+        JavaScriptApi api = await JavaScriptApi.CreateAsync(static options => options.ExportAsDefault = true).ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         string body = await api.Client.GetStringAsync(
             new Uri("api/profile?format=js", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -41,7 +45,8 @@ public class JavaScriptDocumentTests
     [Fact]
     public async Task QuotePropertyNamesQuotesEveryKeyAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync(static options => options.QuotePropertyNames = true);
+        JavaScriptApi api = await JavaScriptApi.CreateAsync(static options => options.QuotePropertyNames = true).ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         string body = await api.Client.GetStringAsync(
             new Uri("api/profile?format=js", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -53,7 +58,8 @@ public class JavaScriptDocumentTests
     [Fact]
     public async Task CompactOutputIsWrittenOnOneLineAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync(static options => options.WriteIndented = false);
+        JavaScriptApi api = await JavaScriptApi.CreateAsync(static options => options.WriteCompacted = true).ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         string body = await api.Client.GetStringAsync(
             new Uri("api/profile?format=js", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -65,9 +71,10 @@ public class JavaScriptDocumentTests
     }
 
     [Fact]
-    public async Task DefaultVariableNameNamesResultsWithoutAUsableTypeAsync()
+    public async Task BindingNameNamesTheResultAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync(static options => options.DefaultVariableName = "data");
+        JavaScriptApi api = await JavaScriptApi.CreateAsync(static options => options.BindingName = "data").ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         string body = await api.Client.GetStringAsync(
             new Uri("api/scalar?format=js", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -78,7 +85,8 @@ public class JavaScriptDocumentTests
     [Fact]
     public async Task NestedCollectionsAndNullsAreWrittenAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         string body = await api.Client.GetStringAsync(
             new Uri("api/book?format=js", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -106,7 +114,8 @@ public class JavaScriptDocumentTests
     [Fact]
     public async Task PrototypePollutingKeyIsWrittenAsAComputedPropertyAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         string body = await api.Client.GetStringAsync(
             new Uri("api/prototype?format=js", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -119,7 +128,8 @@ public class JavaScriptDocumentTests
     [Fact]
     public async Task ClosingScriptTagCannotEscapeTheScriptBlockAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync();
+        JavaScriptApi api = await JavaScriptApi.CreateAsync().ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         string body = await api.Client.GetStringAsync(
             new Uri("api/html?format=js", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -130,8 +140,9 @@ public class JavaScriptDocumentTests
     [Fact]
     public async Task RelaxedJsonEncoderIsReusedAndStillCannotEscapeTheScriptBlockAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync(
-            configureJson: static options => options.JsonSerializerOptions.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping);
+        JavaScriptApi api = await JavaScriptApi.CreateAsync(
+            configureJson: static options => options.JsonSerializerOptions.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping).ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         string body = await api.Client.GetStringAsync(
             new Uri("api/html?format=js", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -143,8 +154,9 @@ public class JavaScriptDocumentTests
     [Fact]
     public async Task ExistingJsonSerializerOptionsAreReusedForPropertyNamingAsync()
     {
-        await using JavaScriptApi api = await JavaScriptApi.CreateAsync(
-            configureJson: static options => options.JsonSerializerOptions.PropertyNamingPolicy = null);
+        JavaScriptApi api = await JavaScriptApi.CreateAsync(
+            configureJson: static options => options.JsonSerializerOptions.PropertyNamingPolicy = null).ConfigureAwait(true);
+        await using ConfiguredAsyncDisposable _ = api.ConfigureAwait(true);
 
         string body = await api.Client.GetStringAsync(
             new Uri("api/profile?format=js", UriKind.Relative), TestContext.Current.CancellationToken);

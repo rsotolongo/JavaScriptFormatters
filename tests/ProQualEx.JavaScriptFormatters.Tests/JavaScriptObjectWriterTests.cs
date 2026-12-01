@@ -35,7 +35,7 @@ public class JavaScriptObjectWriterTests
     [Fact]
     public void WriteCompactOutputOmitsLineBreaks()
     {
-        JavaScriptOutputFormatterOptions options = new() { WriteIndented = false };
+        JavaScriptOutputFormatterOptions options = new() { WriteCompacted = true };
         Profile profile = new("John Doe", 30, new Address("Anytown", "CA"));
 
         Assert.Equal(

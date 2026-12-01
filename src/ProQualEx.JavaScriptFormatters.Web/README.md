@@ -16,7 +16,7 @@ const profile = {
 
 - Targets `net11.0` and references the `Microsoft.AspNetCore.App` framework.
 - Depends on [ProQualEx.JavaScriptFormatters.Core](https://github.com/rsotolongo/JavaScriptFormatters/blob/main/src/ProQualEx.JavaScriptFormatters.Core/README.md), which holds the serializer, the literal options
-  and the key, value and variable-name rules.
+  and the key, value and binding-name rules.
 - **Reuses the application's configured `JsonSerializerOptions`** (naming policy, converters, encoders, ignore rules).
 - Writes through `IJavaScriptSerializer`, so you can register your own implementation.
 
@@ -28,7 +28,7 @@ dotnet add package ProQualEx.JavaScriptFormatters.Web
 
 This brings the core package with it. Import `ProQualEx.JavaScriptFormatters.Web` for the registration methods and
 the Minimal API extensions, and `ProQualEx.JavaScriptFormatters.Core` for `JavaScriptOutputFormatterOptions`,
-`JavaScriptVariableKind` and `AddJavaScriptSerializer()`.
+`JavaScriptDeclarationKind` and `AddJavaScriptSerializer()`.
 
 ## Web application guide
 
@@ -120,11 +120,11 @@ builder.Services
     .AddControllers()
     .AddJavaScriptFormatters(options =>
     {
-        options.WriteIndented = false;
-        options.VariableKind = JavaScriptVariableKind.Let;
+        options.WriteCompacted = true;
+        options.DeclarationKind = JavaScriptDeclarationKind.Let;
     });
 
-var literal = new JavaScriptOutputFormatterOptions { WriteIndented = false };
+var literal = new JavaScriptOutputFormatterOptions { WriteCompacted = true };
 
 app.MapGroup("/api").WithJavaScriptNegotiation(literal);
 app.MapGet("/featured", () => new Profile("Jane Doe", 28).ToJavaScript(literal));
@@ -142,7 +142,7 @@ builder.Services.AddControllers().AddJavaScriptFormatters();
 
 ### 4. Load the data from a page
 
-A `<script>` tag sends `Accept: */*`, so select the format with the query string. The declared variable is then
+A `<script>` tag sends `Accept: */*`, so select the format with the query string. The declared binding is then
 available to the page's scripts.
 
 ```html
@@ -152,8 +152,21 @@ available to the page's scripts.
 </script>
 ```
 
+The query string can override the literal options for a single request, which is handy for script tags:
+
+| Key | Values | Overrides |
+|---|---|---|
+| `minimized` | `true` / `false` | `WriteCompacted`: `true` writes one line without whitespace, `false` forces indentation. |
+| `quoted` | `true` / `false` | `QuotePropertyNames`. |
+| `name` | a valid JavaScript identifier | `BindingName`. An invalid name is ignored. |
+| `declaration` | `const`, `let` or `var` | `DeclarationKind`. |
+| `export` | `true` / `false` | `ExportAsDefault`. |
+
+Values are case-insensitive, and a missing or unrecognized value leaves the configured option alone. For example,
+`/api/profile?format=js&name=hero&declaration=let&minimized=true` returns `let hero = {...};` on one line.
+
 Use the `application/json` default for `fetch` calls, and `?format=js` for script tags. Add
-`SetVaryByQuery("format")` and `SetVaryByHeader("Accept")` to server-side cache policies, as described in
+`SetVaryByQuery("format", "minimized", "quoted", "name", "declaration", "export")` and `SetVaryByHeader("Accept")` to server-side cache policies, as described in
 [Caching and proxies](#caching-and-proxies).
 
 ## MVC controllers
@@ -238,13 +251,13 @@ builder.Services
     .AddControllers()
     .AddJavaScriptFormatters(options =>
     {
-        options.WriteIndented = false;
-        options.VariableKind = JavaScriptVariableKind.Let;
-        options.DefaultVariableName = "data";
+        options.WriteCompacted = true;
+        options.DeclarationKind = JavaScriptDeclarationKind.Let;
+        options.QuotePropertyNames = true;
     });
 ```
 
-The options are the ones of `JavaScriptOutputFormatterOptions`; see the table, the variable-name rules and the
+The options are the ones of `JavaScriptOutputFormatterOptions`; see the table, the binding-name rules and the
 key and value rules in the [core package documentation](https://github.com/rsotolongo/JavaScriptFormatters/blob/main/src/ProQualEx.JavaScriptFormatters.Core/README.md).
 
 ## Caching and proxies

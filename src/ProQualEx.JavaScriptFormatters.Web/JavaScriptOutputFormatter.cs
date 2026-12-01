@@ -14,16 +14,16 @@ namespace ProQualEx.JavaScriptFormatters.Web;
 public class JavaScriptOutputFormatter : TextOutputFormatter
 {
     private readonly IJavaScriptSerializer _serializer;
-    private readonly JavaScriptOutputFormatterOptions _options;
+    private readonly JavaScriptOutputFormatterOptions _formatterOptions;
     private readonly Func<JsonSerializerOptions?> _serializerOptionsAccessor;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="JavaScriptOutputFormatter"/> class.
     /// </summary>
     /// <param name="serializer">The serializer that writes the literal.</param>
-    /// <param name="options">The formatter options.</param>
-    public JavaScriptOutputFormatter(IJavaScriptSerializer serializer, JavaScriptOutputFormatterOptions options)
-        : this(serializer, options, static () => null)
+    /// <param name="formatterOptions">The formatter options.</param>
+    public JavaScriptOutputFormatter(IJavaScriptSerializer serializer, JavaScriptOutputFormatterOptions formatterOptions)
+        : this(serializer, formatterOptions, static () => null)
     {
     }
 
@@ -31,29 +31,30 @@ public class JavaScriptOutputFormatter : TextOutputFormatter
     /// Initializes a new instance of the <see cref="JavaScriptOutputFormatter"/> class.
     /// </summary>
     /// <param name="serializer">The serializer that writes the literal.</param>
-    /// <param name="options">The formatter options.</param>
+    /// <param name="formatterOptions">The formatter options.</param>
     /// <param name="serializerOptions">The JSON options reused to serialize the value.</param>
-    public JavaScriptOutputFormatter(IJavaScriptSerializer serializer, JavaScriptOutputFormatterOptions options, JsonSerializerOptions serializerOptions)
-        : this(serializer, options, CreateAccessor(serializerOptions))
+    public JavaScriptOutputFormatter(IJavaScriptSerializer serializer, JavaScriptOutputFormatterOptions formatterOptions, JsonSerializerOptions serializerOptions)
+        : this(serializer, formatterOptions, CreateAccessor(serializerOptions))
     {
     }
 
     internal JavaScriptOutputFormatter(
         IJavaScriptSerializer serializer,
-        JavaScriptOutputFormatterOptions options,
+        JavaScriptOutputFormatterOptions formatterOptions,
         Func<JsonSerializerOptions?> serializerOptionsAccessor)
     {
         ArgumentNullException.ThrowIfNull(serializer);
-        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(formatterOptions);
         ArgumentNullException.ThrowIfNull(serializerOptionsAccessor);
 
         _serializer = serializer;
-        _options = options;
+        _formatterOptions = formatterOptions;
         _serializerOptionsAccessor = serializerOptionsAccessor;
 
         SupportedMediaTypes.Add(MediaTypeHeaderValue.Parse("text/javascript"));
         SupportedMediaTypes.Add(MediaTypeHeaderValue.Parse("application/javascript"));
-        SupportedEncodings.Add(new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true));
+        var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+        SupportedEncodings.Add(encoding);
     }
 
     /// <inheritdoc />
@@ -77,7 +78,8 @@ public class JavaScriptOutputFormatter : TextOutputFormatter
         object? value = context.Object;
         Type objectType = context.ObjectType ?? value?.GetType() ?? typeof(object);
         JavaScriptMediaType.AdvertiseVary(context.HttpContext);
-        string script = _serializer.Serialize(value, objectType, _options, _serializerOptionsAccessor());
+        string script = _serializer.Serialize(
+            value, JavaScriptQueryOptions.Resolve(context.HttpContext, _formatterOptions), _serializerOptionsAccessor(), objectType);
 
         await context.HttpContext.Response
             .WriteAsync(script, selectedEncoding, context.HttpContext.RequestAborted)

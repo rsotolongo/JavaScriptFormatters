@@ -5,7 +5,7 @@ using ProQualEx.JavaScriptFormatters.Core;
 namespace ProQualEx.JavaScriptFormatters.Web;
 
 internal sealed class JavaScriptNegotiationFilter(
-    JavaScriptOutputFormatterOptions? options,
+    JavaScriptOutputFormatterOptions? formatterOptions,
     JsonSerializerOptions? serializerOptions) : IEndpointFilter
 {
     // Endpoints that already chose a result (Results.Problem, TypedResults.Created, ...) are left alone,
@@ -33,6 +33,6 @@ internal sealed class JavaScriptNegotiationFilter(
             return payload;
         }
 
-        return new JavaScriptHttpResult<object>(payload, options, serializerOptions, payload.GetType());
+        return new JavaScriptHttpResult<object>(payload, formatterOptions, serializerOptions, payload.GetType());
     }
 }

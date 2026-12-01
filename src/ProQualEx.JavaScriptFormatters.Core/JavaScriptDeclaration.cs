@@ -2,22 +2,22 @@ namespace ProQualEx.JavaScriptFormatters.Core;
 
 internal static class JavaScriptDeclaration
 {
-    internal static string Build(JavaScriptOutputFormatterOptions options, Type? objectType)
+    internal static string Build(JavaScriptOutputFormatterOptions formatterOptions, Type? objectType)
     {
-        if (options.ExportAsDefault)
+        if (formatterOptions.ExportAsDefault)
         {
             return "export default ";
         }
 
-        string keyword = options.VariableKind switch
+        string keyword = formatterOptions.DeclarationKind switch
         {
-            JavaScriptVariableKind.Const => "const",
-            JavaScriptVariableKind.Let => "let",
-            JavaScriptVariableKind.Var => "var",
+            JavaScriptDeclarationKind.Const => "const",
+            JavaScriptDeclarationKind.Let => "let",
+            JavaScriptDeclarationKind.Var => "var",
             _ => "const",
         };
 
-        string name = JavaScriptVariableName.Get(objectType, options.DefaultVariableName);
+        string name = JavaScriptBindingName.Get(objectType, formatterOptions.BindingName);
 
         return $"{keyword} {name} = ";
     }

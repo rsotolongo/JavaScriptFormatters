@@ -10,78 +10,26 @@ namespace ProQualEx.JavaScriptFormatters.Core;
 public interface IJavaScriptSerializer
 {
     /// <summary>
-    /// Serializes a value, declaring it with a variable name derived from its runtime type.
+    /// Serializes a value as a JavaScript object literal. The binding name is
+    /// <see cref="JavaScriptOutputFormatterOptions.BindingName"/> when set, otherwise it is derived from the type.
     /// </summary>
     /// <param name="value">The value to write.</param>
-    /// <param name="options">The literal options, or null for the defaults.</param>
+    /// <param name="formatterOptions">The literal options, or null for the defaults.</param>
     /// <param name="serializerOptions">The JSON options, or null to reuse the web defaults.</param>
+    /// <param name="declaredType">The type the binding name is derived from, or null to use the runtime type of <paramref name="value"/>.</param>
     /// <returns>The JavaScript source.</returns>
-    string Serialize(object? value, JavaScriptOutputFormatterOptions? options = null, JsonSerializerOptions? serializerOptions = null);
-
-    /// <summary>
-    /// Serializes a value, declaring it with a variable name derived from an explicit type.
-    /// </summary>
-    /// <param name="value">The value to write.</param>
-    /// <param name="declaredType">The type the variable name is derived from, or null to infer it.</param>
-    /// <param name="options">The literal options, or null for the defaults.</param>
-    /// <param name="serializerOptions">The JSON options, or null to reuse the web defaults.</param>
-    /// <returns>The JavaScript source.</returns>
-    string Serialize(object? value, Type? declaredType, JavaScriptOutputFormatterOptions? options = null, JsonSerializerOptions? serializerOptions = null);
-
-    /// <summary>
-    /// Serializes a value and declares it with the exact variable name given.
-    /// </summary>
-    /// <param name="value">The value to write.</param>
-    /// <param name="variableName">The declaration name; an unusable name falls back to the default.</param>
-    /// <param name="options">The literal options, or null for the defaults.</param>
-    /// <param name="serializerOptions">The JSON options, or null to reuse the web defaults.</param>
-    /// <returns>The JavaScript source.</returns>
-    string Serialize(object? value, string variableName, JavaScriptOutputFormatterOptions? options = null, JsonSerializerOptions? serializerOptions = null);
+    string Serialize(object? value, JavaScriptOutputFormatterOptions? formatterOptions = null, JsonSerializerOptions? serializerOptions = null, Type? declaredType = null);
 
     /// <summary>
     /// Parses a JSON document and writes it as a JavaScript object literal. A string passed here is always
-    /// treated as JSON; cast it to <see cref="object"/> to write it as a string value instead.
+    /// treated as JSON; cast it to <see cref="object"/> to write it as a string value instead. The binding name is
+    /// <see cref="JavaScriptOutputFormatterOptions.BindingName"/> when set, otherwise
+    /// <see cref="JavaScriptOutputFormatterOptions.FallbackBindingName"/>.
     /// </summary>
     /// <param name="json">The JSON text.</param>
-    /// <param name="options">The literal options, or null for the defaults.</param>
+    /// <param name="formatterOptions">The literal options, or null for the defaults.</param>
     /// <param name="serializerOptions">The JSON options, or null to reuse the web defaults.</param>
     /// <returns>The JavaScript source.</returns>
     /// <exception cref="JsonException">The text is not valid JSON.</exception>
-    string Serialize(string json, JavaScriptOutputFormatterOptions? options = null, JsonSerializerOptions? serializerOptions = null);
-
-    /// <summary>
-    /// Parses a JSON document and writes it as a JavaScript object literal declared with the exact variable name given.
-    /// </summary>
-    /// <param name="json">The JSON text.</param>
-    /// <param name="variableName">The declaration name; an unusable name falls back to the default.</param>
-    /// <param name="options">The literal options, or null for the defaults.</param>
-    /// <param name="serializerOptions">The JSON options, or null to reuse the web defaults.</param>
-    /// <returns>The JavaScript source.</returns>
-    /// <exception cref="JsonException">The text is not valid JSON.</exception>
-    string Serialize(string json, string variableName, JavaScriptOutputFormatterOptions? options = null, JsonSerializerOptions? serializerOptions = null);
-
-    /// <summary>
-    /// Serializes a value as UTF-8 bytes, without a byte order mark.
-    /// </summary>
-    /// <param name="value">The value to write.</param>
-    /// <param name="options">The literal options, or null for the defaults.</param>
-    /// <param name="serializerOptions">The JSON options, or null to reuse the web defaults.</param>
-    /// <returns>The JavaScript source as bytes.</returns>
-    byte[] SerializeToUtf8Bytes(object? value, JavaScriptOutputFormatterOptions? options = null, JsonSerializerOptions? serializerOptions = null);
-
-    /// <summary>
-    /// Serializes a value and writes the UTF-8 result to a stream, leaving the stream open.
-    /// </summary>
-    /// <param name="output">The stream to write to.</param>
-    /// <param name="value">The value to write.</param>
-    /// <param name="options">The literal options, or null for the defaults.</param>
-    /// <param name="serializerOptions">The JSON options, or null to reuse the web defaults.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A task that completes once the bytes are written.</returns>
-    Task SerializeToStreamAsync(
-        Stream output,
-        object? value,
-        JavaScriptOutputFormatterOptions? options = null,
-        JsonSerializerOptions? serializerOptions = null,
-        CancellationToken cancellationToken = default);
+    string Serialize(string json, JavaScriptOutputFormatterOptions? formatterOptions = null, JsonSerializerOptions? serializerOptions = null);
 }
