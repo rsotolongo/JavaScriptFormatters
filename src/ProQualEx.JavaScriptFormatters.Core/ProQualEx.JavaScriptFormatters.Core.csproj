@@ -6,7 +6,7 @@
     <PackageId>ProQualEx.JavaScriptFormatters.Core</PackageId>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>javascript;serializer;object-literal;json</PackageTags>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
   </PropertyGroup>
 
   <ItemGroup>
